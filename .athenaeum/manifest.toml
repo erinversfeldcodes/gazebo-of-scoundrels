@@ -1,0 +1,37 @@
+schema_version = 0
+
+# Rattle (https://github.com/anthropics/rattle) is built with Bazel; source files end in `.rt`.
+# Its own docs (rattle/README.md, rattle/tools/format/README.md, rattle/tests/outside) give:
+#   format: bazel run //tools/format/cli:rattle_format -- FILE..   (in place; needs full paths)
+#   build:  bazel build <targets>
+#   test:   bazel test <targets>   (runs a crate's #[test] functions via rattle_test)
+# Our Bazel module lives in lib/ (MODULE.bazel is shaped like rattle/tests/outside), so each gate
+# runs from there. The gates need the worker image (#3); they have not been run.
+
+[components.libs]
+root = "lib"
+paths = ["lib/**"]
+
+[components.server]
+root = "server"
+paths = ["server/**"]
+
+[components.client]
+root = "client"
+paths = ["client/**"]
+
+[components.art]
+root = "art"
+paths = ["art/**"]
+
+[gates.format]
+run = ["sh", "-c", "cd lib && bazel run @rattle//tools/format/cli:rattle_format -- $(find \"$PWD\" -name '*.rt')"]
+timeout_seconds = 600
+
+[gates.build]
+run = ["sh", "-c", "cd lib && bazel build //..."]
+timeout_seconds = 3600
+
+[gates.test]
+run = ["sh", "-c", "cd lib && bazel test //..."]
+timeout_seconds = 3600

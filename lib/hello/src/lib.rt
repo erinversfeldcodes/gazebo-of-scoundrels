@@ -1,0 +1,8 @@
+//! Placeholder library for the gates to run on until the Scoundrel libraries exist.
+
+#[cfg(test)]
+mod tests;
+
+pub fn answer() -> u8 {
+    42
+}
