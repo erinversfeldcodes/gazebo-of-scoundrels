@@ -1,0 +1,8 @@
+"""Bazel module for gazebo-of-scoundrels' Rattle libraries; shaped like rattle/tests/outside/MODULE.bazel."""
+
+bazel_dep(name = "rattle")
+local_path_override(
+    module_name = "rattle",
+    # Placeholder: where a Rattle checkout is in the worker image (#3). Set it there.
+    path = "/opt/rattle/rattle",
+)

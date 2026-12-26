@@ -1,0 +1,8 @@
+use super::*;
+
+#[test]
+fn answer_is_forty_two() {
+    if answer() != 42 {
+        abort();
+    }
+}
