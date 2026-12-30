@@ -1,0 +1,30 @@
+schema_version = 0
+
+# Rattle build and proof gates are added after Gate 2 (ticket 7).
+# Until then every gate below needs only bash, git and python3: no Rattle,
+# Bazel or network.
+
+[components.repo]
+root = "."
+paths = ["**"]
+lint = [["bash", "scripts/check-format.sh"]]
+
+# timeout_seconds is required by the schema. Measured on this aarch64 worker,
+# each script ran in under 0.03 s; 30 s is over 1000x headroom. A gate that
+# reaches it is stopped and counted as failed.
+
+[gates.format]
+run = ["bash", "scripts/check-format.sh"]
+timeout_seconds = 30
+
+[gates.build]
+run = ["bash", "scripts/check-shell-syntax.sh"]
+timeout_seconds = 30
+
+[gates.test]
+run = ["bash", "scripts/check-manifest.sh"]
+timeout_seconds = 30
+
+# The ticket asks for an empty `[network] allowlist` section for ticket 1.
+# Schema version 0 has no `network` key and rejects unknown keys, so it is
+# left out until the schema accepts it; ticket 1 adds it.
