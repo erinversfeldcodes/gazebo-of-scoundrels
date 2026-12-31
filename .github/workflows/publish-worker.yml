@@ -1,0 +1,49 @@
+name: publish-worker
+on:
+  push:
+    branches: [main]
+    paths:
+      - "docker/worker/**"
+      - ".github/workflows/publish-worker.yml"
+  workflow_dispatch:
+permissions:
+  contents: read
+  packages: write
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    outputs:
+      digest: ${{ steps.build.outputs.digest }}
+    env:
+      HEPH_WORKER_BASE: ${{ vars.HEPH_WORKER_BASE }}
+    steps:
+      - name: Require the base image reference
+        run: |
+          if [ -z "$HEPH_WORKER_BASE" ]; then
+            echo "repository variable HEPH_WORKER_BASE is unset" >&2
+            exit 1
+          fi
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: docker/setup-buildx-action@8d2750c68a42422c14e847fe6c8ac0403b4cbd6f # v3.12.0
+      - uses: docker/login-action@c94ce9fb468520275223c153574b00df6fe4bcc9 # v3.7.0
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - id: build
+        uses: docker/build-push-action@10e90e3645eae34f1e60eeb005ba3a3d33f178e8 # v6.19.2
+        with:
+          context: docker/worker
+          push: true
+          platforms: linux/amd64
+          # Only the commit tag; never latest or dev- (dev- are heph's local names).
+          tags: ghcr.io/erinversfeldcodes/gazebo-worker:sha-${{ github.sha }}
+          build-args: |
+            HEPH_WORKER_BASE=${{ vars.HEPH_WORKER_BASE }}
+          labels: |
+            org.opencontainers.image.source=https://github.com/${{ github.repository }}
+      - name: Record the digest
+        env:
+          DIGEST: ${{ steps.build.outputs.digest }}
+        run: |
+          echo "ghcr.io/erinversfeldcodes/gazebo-worker@${DIGEST}" >> "$GITHUB_STEP_SUMMARY"
