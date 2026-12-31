@@ -1,8 +1,12 @@
 schema_version = 0
 
-# Rattle build and proof gates are added after Gate 2 (ticket 7).
-# Until then every gate below needs only bash, git and python3: no Rattle,
-# Bazel or network.
+# Every gate below needs only bash, git and python3: no Rattle, Bazel or
+# network.
+
+# The repository's own worker image. The tag is the first 12 characters of
+# `git rev-parse HEAD:docker/worker`, so it changes whenever the Dockerfile does.
+[worker]
+image = "ghcr.io/erinversfeldcodes/gazebo-worker:dev-f8672be8cb4c"
 
 [components.repo]
 root = "."
@@ -25,6 +29,5 @@ timeout_seconds = 30
 run = ["bash", "scripts/check-manifest.sh"]
 timeout_seconds = 30
 
-# The ticket asks for an empty `[network] allowlist` section for ticket 1.
-# Schema version 0 has no `network` key and rejects unknown keys, so it is
-# left out until the schema accepts it; ticket 1 adds it.
+# There is no `[network]` section: heph has no per-repository allowlist, and
+# hosts are approved through heph.
