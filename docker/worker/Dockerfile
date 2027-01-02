@@ -1,8 +1,19 @@
-# Worker image: a heph-worker base plus the pinned Rattle toolchain.
+# Worker image: a heph-worker base plus a C toolchain
+# (build-essential) and the pinned Rattle toolchain.
 # The whole base reference is supplied by the caller (no default), because
 # heph's local build and the publishing workflow pass different names.
 ARG HEPH_WORKER_BASE
 FROM ${HEPH_WORKER_BASE}
+
+# C toolchain (gcc, cc, libc6-dev, make) from the distribution's apt archive,
+# so Bazel's Rust rules can link. One layer; the build fails if gcc or cc is
+# missing. No USER is set here: the base runs as root (the ln -s into
+# /usr/local/bin below needs that), so the final USER is unchanged.
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends build-essential \
+    && rm -rf /var/lib/apt/lists/* \
+    && gcc --version \
+    && cc --version
 
 # Toolchain, pinned by digest. Nothing is built from source.
 # Paths inside the toolchain image are assumed, not yet proved by a build.

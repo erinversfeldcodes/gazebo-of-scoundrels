@@ -6,7 +6,7 @@ schema_version = 0
 # The repository's own worker image. The tag is the first 12 characters of
 # `git rev-parse HEAD:docker/worker`, so it changes whenever the Dockerfile does.
 [worker]
-image = "ghcr.io/erinversfeldcodes/gazebo-worker:dev-f8672be8cb4c"
+image = "ghcr.io/erinversfeldcodes/gazebo-worker:dev-db27f4ebf5df"
 
 [components.repo]
 root = "."
